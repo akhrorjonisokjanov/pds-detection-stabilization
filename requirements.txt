@@ -1,0 +1,6 @@
+# Versions used for the paper (Python 3.10.21)
+torch==2.5.1
+ultralytics==8.4.138
+scipy==1.15.3
+numpy
+opencv-python

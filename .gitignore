@@ -1,0 +1,8 @@
+# large or local files
+*.pkl
+*.pt
+*_cache/
+*_progress.json
+datasets/
+__pycache__/
+*.zip

@@ -1,0 +1,76 @@
+{
+ "C1": {
+  "MOT17-04-DPM": {
+   "frames": 42,
+   "cache_ge025": 640,
+   "o2o_ge025": 640,
+   "matched": 1253,
+   "matched_cross": 0,
+   "unmatched_cache_ge025": 0,
+   "unmatched_o2o_ge025": 0,
+   "max_abs_score_diff": 0.08248311281204224
+  },
+  "MOT17-13-DPM": {
+   "frames": 30,
+   "cache_ge025": 242,
+   "o2o_ge025": 242,
+   "matched": 502,
+   "matched_cross": 0,
+   "unmatched_cache_ge025": 0,
+   "unmatched_o2o_ge025": 0,
+   "max_abs_score_diff": 0.010325253009796143
+  },
+  "MOT20-03": {
+   "frames": 97,
+   "cache_ge025": 894,
+   "o2o_ge025": 894,
+   "matched": 5356,
+   "matched_cross": 2,
+   "unmatched_cache_ge025": 0,
+   "unmatched_o2o_ge025": 0,
+   "max_abs_score_diff": 0.057596608996391296
+  }
+ },
+ "C2": {
+  "ADL-Rundle-6": {
+   "transitions": 4985,
+   "across_gaps": 1,
+   "trajectories_with_gap": 1
+  },
+  "ADL-Rundle-8": {
+   "transitions": 6755,
+   "across_gaps": 0,
+   "trajectories_with_gap": 0
+  },
+  "KITTI-13": {
+   "transitions": 719,
+   "across_gaps": 0,
+   "trajectories_with_gap": 0
+  },
+  "KITTI-17": {
+   "transitions": 674,
+   "across_gaps": 0,
+   "trajectories_with_gap": 0
+  },
+  "PETS09-S2L1": {
+   "transitions": 4457,
+   "across_gaps": 2,
+   "trajectories_with_gap": 2
+  },
+  "TUD-Campus": {
+   "transitions": 351,
+   "across_gaps": 0,
+   "trajectories_with_gap": 0
+  },
+  "TUD-Stadtmitte": {
+   "transitions": 1146,
+   "across_gaps": 0,
+   "trajectories_with_gap": 0
+  },
+  "Venice-2": {
+   "transitions": 7115,
+   "across_gaps": 0,
+   "trajectories_with_gap": 0
+  }
+ }
+}

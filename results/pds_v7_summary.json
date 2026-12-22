@@ -1,0 +1,436 @@
+{
+ "A_check": {
+  "predict_n": 28,
+  "manual_e2e_n": 28,
+  "manual_e2e_vs_predict_mean_iou": 0.9993348109131678,
+  "manual_nms_n": 36,
+  "e2e_output_shape": [
+   1,
+   300,
+   6
+  ],
+  "nms_output_shape": [
+   1,
+   84,
+   5040
+  ],
+  "nms_differs_from_e2e": true,
+  "ultralytics": "8.4.138",
+  "nms_iou": 0.7,
+  "max_det": 300
+ },
+ "A_latency": {
+  "nms_free": {
+   "mean_ms": 16.24142466665944,
+   "median_ms": 16.067650001787115
+  },
+  "nms": {
+   "mean_ms": 19.60629833333466,
+   "median_ms": 19.050549999519717
+  }
+ },
+ "A": {
+  "YOLO26-L": {
+   "raw": {
+    "ef_card_ign": 0.053490651881913716,
+    "det_card_ign": 0.35860234844462113,
+    "ap_ign": 0.37501844123025924,
+    "prec_ign": 0.8978883166586176,
+    "rec_ign": 0.3934223717469713
+   },
+   "pds": {
+    "ef_card_ign": 0.03869488959251426,
+    "det_card_ign": 0.39196773544354874,
+    "ap_ign": 0.39348237111613926,
+    "prec_ign": 0.8243779439784128,
+    "rec_ign": 0.42607253550098606
+   },
+   "boxes_per_frame_ge025": 14748.272727272728,
+   "pds_minus_raw_ef_card_ign": {
+    "mean": -0.014795762289399456,
+    "better": 11,
+    "p": 0.0009765625
+   },
+   "pds_minus_raw_ap_ign": {
+    "mean": 0.018463929885880113,
+    "better": 10,
+    "p": 0.0029296875
+   }
+  },
+  "YOLO26-L-NMS": {
+   "raw": {
+    "ef_card_ign": 0.046688537594623436,
+    "det_card_ign": 0.3687470593283612,
+    "ap_ign": 0.3860444736807065,
+    "prec_ign": 0.9017020441766946,
+    "rec_ign": 0.4037824035552069
+   },
+   "pds": {
+    "ef_card_ign": 0.03630383694461167,
+    "det_card_ign": 0.3971490865233896,
+    "ap_ign": 0.4033403744521524,
+    "prec_ign": 0.8438489018855907,
+    "rec_ign": 0.4310310559922872
+   },
+   "boxes_per_frame_ge025": 15593.90909090909,
+   "pds_minus_raw_ef_card_ign": {
+    "mean": -0.010384700650011763,
+    "better": 11,
+    "p": 0.0009765625
+   },
+   "pds_minus_raw_ap_ign": {
+    "mean": 0.017295900771445907,
+    "better": 10,
+    "p": 0.0029296875
+   }
+  },
+  "raw_nms_minus_nmsfree_ef_card_ign": {
+   "mean": -0.006802114287290288,
+   "p": 0.001953125
+  },
+  "pds_effect_nms_minus_nmsfree_ef_card_ign": {
+   "mean": 0.004411061639387692,
+   "p": 0.0029296875
+  },
+  "raw_nms_minus_nmsfree_ap_ign": {
+   "mean": 0.011026032450447316,
+   "p": 0.0009765625
+  },
+  "pds_effect_nms_minus_nmsfree_ap_ign": {
+   "mean": -0.0011680291144342088,
+   "p": 0.51953125
+  }
+ },
+ "B": {
+  "RT-DETR-L": {
+   "MOT17": {
+    "n_coast": 27903,
+    "n_dup_with_fresh": 4680,
+    "runs": 11454,
+    "runs_recovered": 4334,
+    "coast_fp": 23922,
+    "coast_tp": 3981,
+    "runs_with_fp": 9868,
+    "runs_all_fp": 9242,
+    "fp_streak_sum": 23884,
+    "recovered_tp": 1600,
+    "recovered_n": 6668,
+    "expired_tp": 2381,
+    "expired_n": 21235,
+    "gt_ends": 405,
+    "linger_sum": 124,
+    "run_len_hist": {
+     "1": 2678,
+     "2": 1113,
+     "3": 7657
+    },
+    "linger_hist": {
+     "0": 352,
+     "1": 13,
+     "2": 9,
+     "3": 31
+    },
+    "coast_precision": 0.14267283087840016,
+    "recovered_share": 0.37838309760782257,
+    "dup_share": 0.16772390065584344,
+    "mean_fp_streak_in_runs_with_fp": 2.4203486015403324,
+    "recovered_run_precision": 0.23995200959808038,
+    "expired_run_precision": 0.11212620673416529,
+    "mean_linger_frames": 0.30617283950617286
+   },
+   "MOT20": {
+    "n_coast": 67054,
+    "n_dup_with_fresh": 8802,
+    "runs": 30510,
+    "runs_recovered": 16471,
+    "coast_fp": 16861,
+    "coast_tp": 50193,
+    "runs_with_fp": 7670,
+    "runs_all_fp": 6509,
+    "fp_streak_sum": 16803,
+    "recovered_tp": 20327,
+    "recovered_n": 25039,
+    "expired_tp": 29866,
+    "expired_n": 42015,
+    "gt_ends": 1736,
+    "linger_sum": 67,
+    "run_len_hist": {
+     "1": 10216,
+     "2": 4050,
+     "3": 16240
+    },
+    "linger_hist": {
+     "0": 1703,
+     "1": 12,
+     "2": 8,
+     "3": 13
+    },
+    "coast_precision": 0.7485459480418767,
+    "recovered_share": 0.5398557849885284,
+    "dup_share": 0.13126733677334684,
+    "mean_fp_streak_in_runs_with_fp": 2.190743155149935,
+    "recovered_run_precision": 0.811813570829506,
+    "expired_run_precision": 0.7108413661787457,
+    "mean_linger_frames": 0.03859447004608295
+   },
+   "all": {
+    "n_coast": 94957,
+    "n_dup_with_fresh": 13482,
+    "runs": 41964,
+    "runs_recovered": 20805,
+    "coast_fp": 40783,
+    "coast_tp": 54174,
+    "runs_with_fp": 17538,
+    "runs_all_fp": 15751,
+    "fp_streak_sum": 40687,
+    "recovered_tp": 21927,
+    "recovered_n": 31707,
+    "expired_tp": 32247,
+    "expired_n": 63250,
+    "gt_ends": 2141,
+    "linger_sum": 191,
+    "run_len_hist": {
+     "1": 12894,
+     "2": 5163,
+     "3": 23897
+    },
+    "linger_hist": {
+     "0": 2055,
+     "1": 25,
+     "2": 17,
+     "3": 44
+    },
+    "coast_precision": 0.5705108628115884,
+    "recovered_share": 0.49578209894195024,
+    "dup_share": 0.141980054129764,
+    "mean_fp_streak_in_runs_with_fp": 2.3199338579085413,
+    "recovered_run_precision": 0.6915507616614628,
+    "expired_run_precision": 0.5098339920948617,
+    "mean_linger_frames": 0.08921064922933208
+   }
+  },
+  "YOLO26-L": {
+   "MOT17": {
+    "n_coast": 11312,
+    "n_dup_with_fresh": 2472,
+    "runs": 4811,
+    "runs_recovered": 2002,
+    "coast_fp": 7427,
+    "coast_tp": 3885,
+    "runs_with_fp": 3111,
+    "runs_all_fp": 2631,
+    "fp_streak_sum": 7395,
+    "recovered_tp": 1660,
+    "recovered_n": 2933,
+    "expired_tp": 2225,
+    "expired_n": 8379,
+    "gt_ends": 405,
+    "linger_sum": 118,
+    "run_len_hist": {
+     "1": 1339,
+     "2": 452,
+     "3": 3014
+    },
+    "linger_hist": {
+     "0": 355,
+     "1": 12,
+     "2": 8,
+     "3": 30
+    },
+    "coast_precision": 0.34344059405940597,
+    "recovered_share": 0.416129702764498,
+    "dup_share": 0.21852899575671852,
+    "mean_fp_streak_in_runs_with_fp": 2.377049180327869,
+    "recovered_run_precision": 0.5659734060688715,
+    "expired_run_precision": 0.26554481441699485,
+    "mean_linger_frames": 0.291358024691358
+   },
+   "MOT20": {
+    "n_coast": 25838,
+    "n_dup_with_fresh": 1979,
+    "runs": 12143,
+    "runs_recovered": 6974,
+    "coast_fp": 2665,
+    "coast_tp": 23173,
+    "runs_with_fp": 1182,
+    "runs_all_fp": 884,
+    "fp_streak_sum": 2644,
+    "recovered_tp": 9846,
+    "recovered_n": 10349,
+    "expired_tp": 13327,
+    "expired_n": 15489,
+    "gt_ends": 1736,
+    "linger_sum": 67,
+    "run_len_hist": {
+     "1": 4473,
+     "2": 1645,
+     "3": 6025
+    },
+    "linger_hist": {
+     "0": 1702,
+     "1": 11,
+     "2": 13,
+     "3": 10
+    },
+    "coast_precision": 0.8968573418995278,
+    "recovered_share": 0.574322655027588,
+    "dup_share": 0.07659261552751762,
+    "mean_fp_streak_in_runs_with_fp": 2.236886632825719,
+    "recovered_run_precision": 0.951396270171031,
+    "expired_run_precision": 0.8604170701788366,
+    "mean_linger_frames": 0.03859447004608295
+   },
+   "all": {
+    "n_coast": 37150,
+    "n_dup_with_fresh": 4451,
+    "runs": 16954,
+    "runs_recovered": 8976,
+    "coast_fp": 10092,
+    "coast_tp": 27058,
+    "runs_with_fp": 4293,
+    "runs_all_fp": 3515,
+    "fp_streak_sum": 10039,
+    "recovered_tp": 11506,
+    "recovered_n": 13282,
+    "expired_tp": 15552,
+    "expired_n": 23868,
+    "gt_ends": 2141,
+    "linger_sum": 185,
+    "run_len_hist": {
+     "1": 5812,
+     "2": 2097,
+     "3": 9039
+    },
+    "linger_hist": {
+     "0": 2057,
+     "1": 23,
+     "2": 21,
+     "3": 40
+    },
+    "coast_precision": 0.7283445491251682,
+    "recovered_share": 0.5294325822814675,
+    "dup_share": 0.11981157469717361,
+    "mean_fp_streak_in_runs_with_fp": 2.3384579548101563,
+    "recovered_run_precision": 0.8662851980123475,
+    "expired_run_precision": 0.6515837104072398,
+    "mean_linger_frames": 0.08640822045773003
+   }
+  }
+ },
+ "C_matched": {
+  "ByteTrack|RT-DETR-L|matched_prec": {
+   "input_threshold": 0.0502685546875,
+   "target": 0.646010805454683,
+   "ef_card_ign": 0.04521539139536516,
+   "det_card_ign": 0.4589356089449653,
+   "ap_ign": 0.4877566154307987,
+   "prec_ign": 0.7987114203983917,
+   "rec_ign": 0.5122472736175379,
+   "median_ms": 2.2705000010319054
+  },
+  "ByteTrack|RT-DETR-L|matched_rec": {
+   "input_threshold": 0.0502685546875,
+   "target": 0.5770981441900288,
+   "ef_card_ign": 0.04521539139536516,
+   "det_card_ign": 0.4589356089449653,
+   "ap_ign": 0.4877566154307987,
+   "prec_ign": 0.7987114203983917,
+   "rec_ign": 0.5122472736175379,
+   "median_ms": 2.2705000010319054
+  },
+  "ByteTrack|YOLO26-L|matched_prec": {
+   "input_threshold": 0.0502685546875,
+   "target": 0.8243779439784128,
+   "ef_card_ign": 0.031163818472125262,
+   "det_card_ign": 0.34509335643667005,
+   "ap_ign": 0.37200045887578315,
+   "prec_ign": 0.9159212221438913,
+   "rec_ign": 0.3910712616488443,
+   "median_ms": 1.1045999999623746
+  },
+  "ByteTrack|YOLO26-L|matched_rec": {
+   "input_threshold": 0.0502685546875,
+   "target": 0.42607253550098606,
+   "ef_card_ign": 0.031163818472125262,
+   "det_card_ign": 0.34509335643667005,
+   "ap_ign": 0.37200045887578315,
+   "prec_ign": 0.9159212221438913,
+   "rec_ign": 0.3910712616488443,
+   "median_ms": 1.1045999999623746
+  },
+  "BoT-SORT-noGMC|RT-DETR-L|matched_prec": {
+   "input_threshold": 0.0502685546875,
+   "target": 0.646010805454683,
+   "ef_card_ign": 0.04216210125723275,
+   "det_card_ign": 0.4686751353513394,
+   "ap_ign": 0.4987460696157424,
+   "prec_ign": 0.7947347026789319,
+   "rec_ign": 0.5200454506005702,
+   "median_ms": 2.306250000401633
+  },
+  "BoT-SORT-noGMC|RT-DETR-L|matched_rec": {
+   "input_threshold": 0.0502685546875,
+   "target": 0.5770981441900288,
+   "ef_card_ign": 0.04216210125723275,
+   "det_card_ign": 0.4686751353513394,
+   "ap_ign": 0.4987460696157424,
+   "prec_ign": 0.7947347026789319,
+   "rec_ign": 0.5200454506005702,
+   "median_ms": 2.306250000401633
+  },
+  "BoT-SORT-noGMC|YOLO26-L|matched_prec": {
+   "input_threshold": 0.0502685546875,
+   "target": 0.8243779439784128,
+   "ef_card_ign": 0.030174139296512283,
+   "det_card_ign": 0.35301337551004797,
+   "ap_ign": 0.3787364292012753,
+   "prec_ign": 0.9184457724892119,
+   "rec_ign": 0.39520141865175823,
+   "median_ms": 1.305799996771384
+  },
+  "BoT-SORT-noGMC|YOLO26-L|matched_rec": {
+   "input_threshold": 0.0502685546875,
+   "target": 0.42607253550098606,
+   "ef_card_ign": 0.030174139296512283,
+   "det_card_ign": 0.35301337551004797,
+   "ap_ign": 0.3787364292012753,
+   "prec_ign": 0.9184457724892119,
+   "rec_ign": 0.39520141865175823,
+   "median_ms": 1.305799996771384
+  }
+ },
+ "C_botsort_noGMC": {
+  "RT-DETR-L|in0.25": {
+   "ef_card_ign": 0.04746493750359216,
+   "det_card_ign": 0.4475040836237548,
+   "ap_ign": 0.4776976807032185,
+   "prec_ign": 0.8430799619260565,
+   "rec_ign": 0.4956570400983067,
+   "median_ms": 1.6641500005789567
+  },
+  "RT-DETR-L|in0.1": {
+   "ef_card_ign": 0.04216210125723275,
+   "det_card_ign": 0.4686751353513394,
+   "ap_ign": 0.4987460696157424,
+   "prec_ign": 0.7947347026789319,
+   "rec_ign": 0.5200454506005702,
+   "median_ms": 2.3843999988457654
+  },
+  "YOLO26-L|in0.25": {
+   "ef_card_ign": 0.041121610798250156,
+   "det_card_ign": 0.3326633368387201,
+   "ap_ign": 0.35749448123989236,
+   "prec_ign": 0.9311486251942884,
+   "rec_ign": 0.37279585660121106,
+   "median_ms": 0.9014000024762936
+  },
+  "YOLO26-L|in0.1": {
+   "ef_card_ign": 0.030174139296512283,
+   "det_card_ign": 0.35301337551004797,
+   "ap_ign": 0.3787364292012753,
+   "prec_ign": 0.9184457724892119,
+   "rec_ign": 0.39520141865175823,
+   "median_ms": 1.1513499994180165
+  }
+ }
+}
