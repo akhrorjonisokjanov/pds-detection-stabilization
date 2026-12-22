@@ -62,9 +62,9 @@ def run_tracker_pred(kind, gmc, dets, paths, cin, shape, max_pred=3):
 
 # ------------------------------------------------------------------ A. configurations
 CONFIGS = []
-for c in (0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50): CONFIGS.append((f"Raw|{c:.2f}", ("raw", c)))
-for a in (1, 2, 3, 5):
-    for c in (0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.50): CONFIGS.append((f"PDS-A{a}|{c:.2f}", ("pds", a, c)))
+for c in (0.10, 0.15, 0.20, 0.25, 0.35, 0.50): CONFIGS.append((f"Raw|{c:.2f}", ("raw", c)))
+for a in (1, 3, 5):
+    for c in (0.15, 0.20, 0.25, 0.35, 0.50): CONFIGS.append((f"PDS-A{a}|{c:.2f}", ("pds", a, c)))
 for h in (0.25, 0.35, 0.50): CONFIGS.append((f"Hyst|{h:.2f}/0.10", ("hyst", h)))
 for c in (0.10, 0.25, 0.40): CONFIGS.append((f"ByteTrack+P|{c:.2f}", ("trk", "bytetrack", False, c)))
 for c in (0.10, 0.25, 0.40): CONFIGS.append((f"BoT-SORT-noGMC+P|{c:.2f}", ("trk", "botsort", False, c)))
@@ -76,6 +76,12 @@ def run_config(spec, dets, paths, shape):
     if spec[0] == "hyst": return run_stream(Hysteresis(hi=spec[1], lo=0.10), dets, 0.10)[:2]
     _, kind, gmc, c = spec
     return run_tracker_pred(kind, gmc, dets, paths, c, shape)
+
+def ev_lean(tracks, gtf, ign, pred):
+    """evaluate() 의 ign/card 항목만 (같은 함수 사용, 계산량 1/3)"""
+    P = remove_ignored(pred, gtf, ign)
+    ef, dr = stability(tracks, detected_sets(gtf, P, "card")); ap, pr, rc = accuracy(P, gtf)
+    return dict(ef_card_ign=ef, det_card_ign=dr, ap_ign=ap, prec_ign=pr, rec_ign=rc)
 
 # ------------------------------------------------------------------ B. identity of gained detections
 class PDSID(PDS):
@@ -148,7 +154,7 @@ for det in DETS:
             k = f"A|{name}|{det}|{seq}"
             if k in prog: continue
             out, ms = run_config(spec, dets, paths, shape)
-            v = evaluate(tracks, gtf, ign, out)
+            v = ev_lean(tracks, gtf, ign, out)
             prog[k] = dict({m: float(v[m]) for m in KEEP}, median_ms=ms); save()
             r = prog[k]
             log(f"  {seq:<13} {name:<22} E_F {r['ef_card_ign']:.4f} AP {r['ap_ign']:.4f} P {r['prec_ign']:.3f} "

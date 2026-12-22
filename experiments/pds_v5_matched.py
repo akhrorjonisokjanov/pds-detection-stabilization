@@ -19,6 +19,8 @@ TARGET = {"RT-DETR-L": {"prec": 0.646010805454683, "rec": 0.5770981441900288},
           "YOLO26-L": {"prec": 0.8243779439784128, "rec": 0.42607253550098606}}
 LO, HI, ITERS = 0.05, 0.60, 14
 PROG = "pds_v5_progress.json"
+T0 = time.time()
+print('시작합니다. 단계마다 진행 상황이 출력됩니다.', flush=True)
 prog = json.load(open(PROG, encoding="utf-8")) if os.path.exists(PROG) else {}
 def save(): json.dump(prog, open(PROG, "w", encoding="utf-8"), indent=1)
 
@@ -27,7 +29,9 @@ DATA = {}
 def data(det):
     if det not in DATA:
         L = []
+        print(f"[{det}] 정답과 캐시 불러오는 중...", flush=True)
         for ds, root, seq in seq_ids:
+            print(f"  {seq}", flush=True)
             tracks, gtf, ign = load_gt(os.path.join(root, seq, "gt", "gt.txt"))
             dets = pickle.load(open(os.path.join(CACHE, f"{det}_{seq}.pkl"), "rb"))
             L.append((seq, tracks, gtf, ign, dets))
@@ -45,10 +49,11 @@ def eval_at(det, c):
         ap, pr, rc = accuracy(out, gtf)
         rows.append((ef, dr, ap, pr, rc))
     r = dict(zip(("ef", "det", "ap", "prec", "rec"), map(float, np.mean(rows, axis=0))))
+    print(f"    임계값 {c:.4f}: P {r['prec']:.4f} R {r['rec']:.4f} E_F {r['ef']:.4f} AP {r['ap']:.4f}"
+          f"  (경과 {(time.time() - T0) / 60:.1f} min)", flush=True)
     prog[k] = r; save(); return r
 
 summary = {}
-T0 = time.time()
 for det in TARGET:
     summary[det] = {}
     for metric in ("prec", "rec"):
