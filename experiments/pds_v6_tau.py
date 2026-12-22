@@ -19,7 +19,7 @@ exec(_src.split("# ============================================================ 
 TAUS = [0.1, 0.2, 0.3, 0.4, 0.5]
 PROG = "pds_v6_progress.json"
 T0 = time.time()
-print("시작합니다. 단계마다 진행 상황이 출력됩니다.", flush=True)
+print("start", flush=True)
 prog = json.load(open(PROG, encoding="utf-8")) if os.path.exists(PROG) else {}
 def save(): json.dump(prog, open(PROG, "w", encoding="utf-8"), indent=1)
 KEEP = ("ef_card_ign", "ap_ign", "prec_ign", "rec_ign")

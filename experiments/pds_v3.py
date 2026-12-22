@@ -229,7 +229,7 @@ def run_seqnms_offline(dets, sup):
     return {f: [(*d[:5], 0) for d in res[i] if d[0] >= CONF_OUT] for i, f in enumerate(fs)}, ms
 
 
-# ============================================================ #6 반사실 (실제 AP)
+# ============================================================ 반사실 (실제 AP)
 def counterfactual(out, gtf, ign, rng):
     """coast(age>0) 박스 점수만 바꿔 실제 보간 AP 재계산 (ignore 처리 후). fresh: fresh 점수 분포에서 복원추출 / top: 최고점."""
     out = remove_ignored(out, gtf, ign)
@@ -243,7 +243,7 @@ def counterfactual(out, gtf, ign, rng):
     return res
 
 def age_stats(out, gtf, ign):
-    """나이별 coast 박스 수와 정밀도 (ignore 처리 후 AP 탐욕 매칭 기준). #7 모델 적합용."""
+    """나이별 coast 박스 수와 정밀도 (ignore 처리 후 AP 탐욕 매칭 기준). 모델 적합용."""
     out = remove_ignored(out, gtf, ign)
     _, flags = accuracy(out, gtf, return_tp=True); N, T = {}, {}
     for f, v in out.items():
@@ -393,7 +393,7 @@ for det, _, _ in DETECTORS:
     D["counterfactual_ap_ign_mean"] = {k: float(np.mean([prog[key(det, s, "PDS-A3")][k] for s in seqs]))
                                        for k in ("ap_cf_measured", "ap_cf_fresh", "ap_cf_top")}
     D["max_slots"] = {m: int(max(prog[key(det, s, m)]["max_slots"] for s in seqs)) for m in [f"PDS-A{a}" for a in AGES]}
-    # #7 2-fold 모델 검증
+    # 2-fold 모델 검증
     raw_ap = {s: prog[key(det, s, "Raw")]["ap_ign"] for s in seqs}
     folds = {}
     for k in (0, 1):
