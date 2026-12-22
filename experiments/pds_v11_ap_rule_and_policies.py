@@ -80,8 +80,8 @@ def ev2(tracks, gtf, ign, pred):
 
 # minimal example: two adjacent ground truths, two overlapping detections
 if "A_toy" not in prog:
-    gt_toy = {1: [(1, (0, 0, 10, 10)), (2, (6, 0, 16, 10))]}
-    det_toy = {1: [(0.9, 0, 0, 10, 10, 0), (0.8, 3, 0, 13, 10, 0)]}
+    gt_toy = {1: [(1, (0, 0, 10, 10)), (2, (3, 0, 13, 10))]}       # second detection: IoU 0.818 with GT 1, 0.667 with GT 2
+    det_toy = {1: [(0.9, 0, 0, 10, 10, 0), (0.8, 1, 0, 11, 10, 0)]}
     m = iou_matrix_vec([d[1:5] for d in det_toy[1]], [b for _, b in gt_toy[1]])
     prog["A_toy"] = dict(iou_second_det=[float(x) for x in m[1]], current_rule=accuracy(det_toy, gt_toy), voc_rule=accuracy_voc(det_toy, gt_toy))
     save()

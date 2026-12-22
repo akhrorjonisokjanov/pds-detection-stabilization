@@ -19,6 +19,18 @@ import numpy as np
 _src = open("pds_v3.py", encoding="utf-8").read()
 exec(_src.split("# ============================================================ 실행")[0])
 
+def cpu_name():
+    """Windows 11 에는 wmic 가 없을 수 있어 PowerShell 로 CPU 이름을 읽는다."""
+    import platform, subprocess
+    if platform.system() == "Windows":
+        for cmd in ('powershell -NoProfile -Command "(Get-CimInstance Win32_Processor).Name"', "wmic cpu get name"):
+            try:
+                o = subprocess.check_output(cmd, shell=True, stderr=subprocess.DEVNULL).decode(errors="ignore")
+                o = [x.strip() for x in o.splitlines() if x.strip() and x.strip().lower() != "name"]
+                if o: return o[0]
+            except Exception: pass
+    return platform.processor()
+
 PROG4 = "pds_v4_progress.json"
 prog4 = json.load(open(PROG4, encoding="utf-8")) if os.path.exists(PROG4) else {}
 def save4(): json.dump(prog4, open(PROG4, "w", encoding="utf-8"), indent=1, ensure_ascii=False)

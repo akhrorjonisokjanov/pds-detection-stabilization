@@ -156,7 +156,8 @@ class PDS:
         new, out = [], []
         for i, t in enumerate(s.T):
             if i in M:
-                nb = B[M[i]]; t["v"] = tuple(np.subtract(nb, t["last"])) if s.motion == "cv" else None
+                nb = B[M[i]]
+                t["v"] = tuple(np.subtract(nb, t["last"]) / (t["a"] + 1)) if s.motion == "cv" else None
                 t.update(b=nb, last=nb, s=S[M[i]], a=0)
             else:
                 t["a"] += 1
@@ -179,6 +180,13 @@ class Hysteresis:
             m = iou_matrix_vec([p[1:5] for p in s.prev], [d[1:5] for d in low])
             keep += [low[j] for _, j in match(m, s.tau, "card")]
         s.prev = keep; return [(*d[:5], 0) for d in keep]
+
+class HystPDS:
+    """히스테리시스로 거른 뒤 PDS 로 유지 (두 메커니즘 결합)."""
+    def __init__(s, max_age=3): s.h, s.p = Hysteresis(), PDS(max_age=max_age)
+    def update(s, D): return s.p.update([d[:5] for d in s.h.update(D)])
+    @property
+    def n_slots(s): return s.p.n_slots
 
 def make_tracker(yaml):
     cfg = IterableSimpleNamespace(**YAML.load(check_yaml(yaml))); cfg.device = DEVICE
@@ -222,10 +230,11 @@ def run_seqnms_offline(dets, sup):
 
 
 # ============================================================ #6 반사실 (실제 AP)
-def counterfactual(out, gtf, rng):
-    """coast(age>0) 박스 점수만 바꿔 실제 보간 AP 재계산. fresh: fresh 점수 분포에서 복원추출 / top: 최고점+eps."""
+def counterfactual(out, gtf, ign, rng):
+    """coast(age>0) 박스 점수만 바꿔 실제 보간 AP 재계산 (ignore 처리 후). fresh: fresh 점수 분포에서 복원추출 / top: 최고점."""
+    out = remove_ignored(out, gtf, ign)
     fresh = np.array([d[0] for v in out.values() for d in v if d[5] == 0])
-    res = {}
+    res = {"ap_cf_measured": accuracy(out, gtf)[0]}
     for name in ("fresh", "top"):
         P = {}
         for f, v in out.items():
@@ -233,13 +242,14 @@ def counterfactual(out, gtf, rng):
         res[f"ap_cf_{name}"] = accuracy(P, gtf)[0]
     return res
 
-def age_stats(out, gtf):
-    """나이별 coast 박스 수와 정밀도 (AP 탐욕 매칭 기준). #7 모델 적합용."""
+def age_stats(out, gtf, ign):
+    """나이별 coast 박스 수와 정밀도 (ignore 처리 후 AP 탐욕 매칭 기준). #7 모델 적합용."""
+    out = remove_ignored(out, gtf, ign)
     _, flags = accuracy(out, gtf, return_tp=True); N, T = {}, {}
     for f, v in out.items():
         for k, d in enumerate(v):
             a = int(d[5])
-            if a > 0: N[a] = N.get(a, 0) + 1; T[a] = T.get(a, 0) + flags[(f, k)]
+            if a > 0: N[a] = N.get(a, 0) + 1; T[a] = T.get(a, 0) + int(flags[(f, k)])
     return {str(a): [N[a], T[a]] for a in sorted(N)}
 
 
@@ -259,7 +269,7 @@ prog["_env"] = dict(cpu=cpu_name(), cpu_count=os.cpu_count(), gpu=torch.cuda.get
                     os=platform.platform()); save()
 print("환경:", prog["_env"])
 
-METHODS = (["Raw", "Raw@0.10"] + [f"PDS-A{a}" for a in AGES] + ["PDS-card-A3", "Greedy-A3", "CV-A3", "Hysteresis"]
+METHODS = (["Raw", "Raw@0.10"] + [f"PDS-A{a}" for a in AGES] + ["PDS-card-A3", "Greedy-A3", "CV-A3", "Hysteresis", "HystPDS-A3"]
            + [f"{t}-in{c:.2f}" for t in ("ByteTrack", "BoT-SORT") for c in (0.25, 0.10)]
            + [f"SN{m}-s{s}" for m in ("on", "off") for s in (0.3, 0.5)])
 seq_ids = [(ds, root, s) for ds, root, ss in DATASETS for s in ss]
@@ -302,8 +312,8 @@ for det, wpath, kind in DETECTORS:
             out, ms, mx, mn = run_stream(PDS(max_age=a), dets, CONF_OUT)
             extra = dict(max_slots=mx, mean_slots=mn)
             if a == 3:
-                extra.update(counterfactual(out, gtf, np.random.default_rng(0)))
-            if a == max(AGES): extra["age_stats"] = age_stats(out, gtf)
+                extra.update(counterfactual(out, gtf, ign, np.random.default_rng(0)))
+            if a == max(AGES): extra["age_stats"] = age_stats(out, gtf, ign)
             record(f"PDS-A{a}", out, ms, extra)
         for m, obj in (("PDS-card-A3", lambda: PDS(3, assoc="card")), ("Greedy-A3", lambda: PDS(3, assoc="greedy")),
                        ("CV-A3", lambda: PDS(3, motion="cv"))):
@@ -311,6 +321,8 @@ for det, wpath, kind in DETECTORS:
                 out, ms, mx, mn = run_stream(obj(), dets, CONF_OUT); record(m, out, ms, dict(max_slots=mx, mean_slots=mn))
         if key(det, seq, "Hysteresis") not in prog:
             out, ms, _, _ = run_stream(Hysteresis(), dets, CONF_IN_LOW); record("Hysteresis", out, ms)
+        if key(det, seq, "HystPDS-A3") not in prog:
+            out, ms, mx, mn = run_stream(HystPDS(3), dets, CONF_IN_LOW); record("HystPDS-A3", out, ms, dict(max_slots=mx, mean_slots=mn))
         for name, yaml in (("ByteTrack", "bytetrack.yaml"), ("BoT-SORT", "botsort.yaml")):
             for cin in (0.25, 0.10):
                 m = f"{name}-in{cin:.2f}"
@@ -349,7 +361,9 @@ def fit_model(curve, stats):
     pred = X @ coef; r2 = 1 - np.sum((y - pred) ** 2) / max(np.sum((y - y.mean()) ** 2), 1e-12)
     return dict(C=float(C), lam=float(lam), r2=float(r2), a_opt_pred=int(A[int(np.argmax(pred))]))
 
-COMPARE = [m for m in METHODS if m not in ("Raw", "PDS-A3") and not (m.startswith("PDS-A"))]
+BASELINES8 = [f"{t}-in{c:.2f}" for t in ("ByteTrack", "BoT-SORT") for c in (0.25, 0.10)] + \
+             [f"SN{m}-s{s}" for m in ("on", "off") for s in (0.3, 0.5)]
+MECHANISM = ["PDS-card-A3", "Greedy-A3", "CV-A3", "Hysteresis", "HystPDS-A3", "Raw@0.10"]
 summary = {"env": prog["_env"], "metric_note": "ef/det: card=cardinality-first matching, sum=old; ign=MOT ignore handling, raw=no ignore"}
 rows = []
 for det, _, _ in DETECTORS:
@@ -361,10 +375,11 @@ for det, _, _ in DETECTORS:
         for m in METHODS: rows.append(dict(detector=det, sequence=s, method=m, **{k: v for k, v in prog[key(det, s, m)].items()
                                                                                  if not isinstance(v, dict)}))
     for metric, better in (("ef_card_ign", -1), ("ap_ign", 1), ("det_card_ign", 1)):
-        diffs = {m: get("PDS-A3", metric) - get(m, metric) for m in COMPARE}
-        p = [wil(diffs[m]) for m in COMPARE]; ph = holm(p)
-        D[f"PDS_vs_{metric}"] = {m: dict(mean_diff=float(diffs[m].mean()), ci95=boot_ci(diffs[m]),
-                                         wins=int((better * diffs[m] > 0).sum()), p=p[i], p_holm=ph[i]) for i, m in enumerate(COMPARE)}
+        for fam_name, fam in (("baselines8", BASELINES8), ("mechanism", MECHANISM)):   # Holm 은 묶음별로
+            diffs = {m: get("PDS-A3", metric) - get(m, metric) for m in fam}
+            p = [wil(diffs[m]) for m in fam]; ph = holm(p)
+            D[f"PDS_vs_{fam_name}_{metric}"] = {m: dict(mean_diff=float(diffs[m].mean()), ci95=boot_ci(diffs[m]),
+                                             wins=int((better * diffs[m] > 0).sum()), p=p[i], p_holm=ph[i]) for i, m in enumerate(fam)}
         rd = get("PDS-A3", metric) - get("Raw", metric)
         D[f"PDS_vs_Raw_{metric}"] = dict(mean_diff=float(rd.mean()), ci95=boot_ci(rd), wins=int((better * rd > 0).sum()), p=wil(rd))
     # 기준선 vs Raw (서론 주장 확인용)
@@ -375,15 +390,15 @@ for det, _, _ in DETECTORS:
         dd = get(m, "ap_ign") - get("Raw", "ap_ign")
         D["baselines_vs_Raw_ap_ign"][m] = dict(mean_diff=float(dd.mean()), worse=int((dd < 0).sum()), p=pv[i], p_holm=ph[i])
     # 반사실, 슬롯 수
-    D["counterfactual_ap_ign_mean"] = {k: float(np.mean([prog[key(det, s, "PDS-A3")][k] for s in seqs])) for k in ("ap_cf_fresh", "ap_cf_top")}
-    D["counterfactual_ap_ign_mean"]["note"] = "computed on outputs before ignore removal? -> see code: counterfactual uses raw pred (no ignore)"
+    D["counterfactual_ap_ign_mean"] = {k: float(np.mean([prog[key(det, s, "PDS-A3")][k] for s in seqs]))
+                                       for k in ("ap_cf_measured", "ap_cf_fresh", "ap_cf_top")}
     D["max_slots"] = {m: int(max(prog[key(det, s, m)]["max_slots"] for s in seqs)) for m in [f"PDS-A{a}" for a in AGES]}
     # #7 2-fold 모델 검증
-    raw_ap = {s: prog[key(det, s, "Raw")]["ap_raw"] for s in seqs}
+    raw_ap = {s: prog[key(det, s, "Raw")]["ap_ign"] for s in seqs}
     folds = {}
     for k in (0, 1):
         tr = [s for s in seqs if FOLD[s] == k]; te = [s for s in seqs if FOLD[s] != k]
-        def curve(ss): return [float(np.mean([prog[key(det, s, f"PDS-A{a}")]["ap_raw"] - raw_ap[s] for s in ss])) for a in AGES]
+        def curve(ss): return [float(np.mean([prog[key(det, s, f"PDS-A{a}")]["ap_ign"] - raw_ap[s] for s in ss])) for a in AGES]
         st = {}
         for s in tr:
             for a, (n, t) in prog[key(det, s, f"PDS-A{max(AGES)}")]["age_stats"].items():
@@ -397,4 +412,10 @@ json.dump(summary, open("pds_v3_summary.json", "w", encoding="utf-8"), indent=1,
 with open("pds_v3_per_sequence.csv", "w", newline="", encoding="utf-8") as fh:
     keys = sorted({k for r in rows for k in r}, key=lambda k: (k not in ("detector", "sequence", "method"), k))
     w = csv.DictWriter(fh, fieldnames=keys); w.writeheader(); w.writerows(rows)
+for det, _, _ in DETECTORS:
+    D = summary[det]
+    print(f"\n[{det}] 반사실 AP:", D["counterfactual_ap_ign_mean"])
+    print(f"[{det}] 최대 슬롯 수:", D["max_slots"])
+    for k, v in D["model_2fold"].items():
+        print(f"[{det}] {k}: C={v['C']:.4g} lam={v['lam']:.3f} R2={v['r2']:.3f} 예측 최적={v['a_opt_pred']} 실제(test)={v['a_opt_observed_test']}")
 print("\nDone: pds_v3_summary.json, pds_v3_per_sequence.csv")

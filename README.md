@@ -12,9 +12,11 @@ at its last position for up to a_max = 3 frames.
 ## Repository layout
 
 ```
-experiments/   scripts that produce every number, table, and figure in the paper
-results/       the summary JSON and per-sequence CSV files used in the paper
-release/       SHA-256 list of the cached detections (the cache itself is a release asset)
+experiments/                 scripts that produce every number, table, and figure in the paper
+experiments/pds_v3_cache/    cached detections, 11 MOT17/MOT20 sequences x 2 detectors
+experiments/pds_v8_cache/    cached detections, 8 MOT15 sequences x 2 detectors
+results/                     the summary JSON and per-sequence CSV files used in the paper
+CHECKSUMS.sha256             SHA-256 of every cached detection file
 ```
 
 ## Data
@@ -61,15 +63,13 @@ detector inference (`pds_v3.py`, `pds_v7_nms_and_runs.py`, `pds_v8_external.py`,
 
 `pds_v3.py` runs each detector once per sequence and stores the person-class detections with confidence
 ≥ 0.05, in the order `predict` returns them, as `pds_v3_cache/{detector}_{sequence}.pkl` (22 files).
-`pds_v8_external.py` does the same for MOT15 in `pds_v8_cache/`. Every other script reads these files.
-
-To skip inference, download `pds_cache.zip` from the release and unpack it into `experiments/`. The checksums
-are in `release/pds_cache_sha256.txt`.
+`pds_v8_external.py` does the same for MOT15 in `pds_v8_cache/`. Both folders are included, so every script
+except the detector runs can be reproduced without a GPU. Their checksums are in `CHECKSUMS.sha256`.
 
 ## Running the scripts
 
-Run them from `experiments/`. They load the shared functions from `pds_v3.py`, need `seq_nms.py` in the same
-folder, and resume where they stopped if interrupted.
+Run them from `experiments/`. They load the shared functions from `pds_v3.py` and `seq_nms.py`, and resume where
+they stopped if interrupted. Delete a script's `*_progress.json` to start it again from scratch.
 
 | Script | What it computes |
 |---|---|

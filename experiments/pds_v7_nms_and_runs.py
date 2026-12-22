@@ -44,60 +44,110 @@ def raw_out(dets, c=CONF_OUT): return {f: [(*x, 0) for x in v if x[0] >= c] for 
 
 # =================================================================== A. NMS vs NMS-free
 print("\n========== A. YOLO26-L: NMS-free vs one-to-many + NMS ==========", flush=True)
-yolo = None
-if "A_mode" not in prog:
-    yolo = YOLO("yolo26l.pt"); yolo.to(DEVICE)
+# predict() fuses the model, and fusing an end-to-end YOLO26 model drops its one-to-many head, so the
+# NMS path is run by hand on an unfused copy: same letterbox as the predictor, head forward with
+# end2end off, Ultralytics NMS (IoU 0.7, at most 300 boxes, the predictor defaults), boxes rescaled.
+from ultralytics.data.augment import LetterBox
+from ultralytics.utils import ops
+try:
+    from ultralytics.utils.nms import non_max_suppression as NMS_FN      # newer releases
+except ImportError:
+    NMS_FN = ops.non_max_suppression                                   # older releases
+NMS_IOU, MAX_DET = 0.7, 300
+
+def load_manual():
+    m = YOLO("yolo26l.pt").model.to(DEVICE).eval()
+    return m, m.model[-1]
+
+def set_e2e(head, flag):
+    """switch the head between one-to-one (flag=True) and one-to-many (flag=False)"""
+    for name in ("end2end",):
+        if hasattr(head, name):
+            try: setattr(head, name, flag); return name
+            except Exception as e: print(f"  {name} 설정 실패: {e}", flush=True)
+    raise SystemExit("The head has no end2end attribute: "
+                     + str([a for a in dir(head) if "2" in a or "end" in a]))
+
+def letterbox(img):
+    lb = LetterBox(new_shape=(IMG_SIZE, IMG_SIZE), auto=True, stride=32)
+    im = lb(image=img)
+    t = torch.from_numpy(np.ascontiguousarray(im[..., ::-1].transpose(2, 0, 1))).to(DEVICE).float() / 255.0
+    return t[None]
+
+@torch.no_grad()
+def manual_dets(model, head, img, e2e, conf=CONF_LOW):
+    set_e2e(head, e2e)
+    t = letterbox(img)
+    y = model(t)
+    y = y[0] if isinstance(y, (list, tuple)) else y
+    if e2e:                                   # (1, 300, 6): x1 y1 x2 y2 score cls in letterbox coordinates
+        if y.ndim != 3 or y.shape[-1] != 6:
+            raise SystemExit(f"one-to-one 출력 형태가 예상과 다릅니다: {tuple(y.shape)}")
+        d = y[0]; d = d[d[:, 4] >= conf]
+    else:                                     # (1, 4+nc, anchors) -> NMS
+        if y.ndim != 3 or y.shape[1] < 5:
+            raise SystemExit(f"one-to-many 출력 형태가 예상과 다릅니다: {tuple(y.shape)}")
+        d = NMS_FN(y, conf_thres=conf, iou_thres=NMS_IOU, max_det=MAX_DET)[0]
+    d = d.clone()
+    d[:, :4] = ops.scale_boxes(t.shape[2:], d[:, :4], img.shape)
+    return [(float(r[4]), *map(float, r[:4])) for r in d.cpu() if int(r[5]) == PERSON], tuple(y.shape)
+
+model = head = None
+if "A_mode2" not in prog:
+    model, head = load_manual()
     paths, _ = frames_of(*[(r, s) for _, r, s in seq_ids if s == "MOT17-02-DPM"][0])
-    def boxes(**kw):
-        r = yolo.predict(paths[0], imgsz=IMG_SIZE, device=DEVICE, conf=CONF_LOW, verbose=False, **kw)[0]
-        return sorted(round(float(b.conf.item()), 4) for b in r.boxes if int(b.cls.item()) == PERSON)
-    base = boxes()
-    print(f"  기본 호출: 사람 박스 {len(base)}개", flush=True)
-    chosen = None
-    for kw in (dict(end2end=False), dict(nms=True)):
-        try:
-            b = boxes(**kw)
-        except Exception as e:
-            print(f"  {kw}: 사용 불가 ({type(e).__name__}: {str(e)[:80]})", flush=True); continue
-        print(f"  {kw}: 사람 박스 {len(b)}개, 기본과 {'다름' if b != base else '같음'}", flush=True)
-        if b != base and chosen is None: chosen = kw
-    if chosen is None:
-        raise SystemExit("Could not find an argument that selects the NMS head.")
-    head = yolo.model.model[-1]
-    prog["A_mode"] = dict(kwargs=chosen, default_n=len(base), ultralytics=ultralytics.__version__,
-                          head_end2end_attr=str(getattr(head, "end2end", "n/a")))
-    save()
-print("  NMS 헤드 선택 인자:", prog["A_mode"], flush=True)
-KW = prog["A_mode"]["kwargs"]
+    img = cv2.imread(paths[0])
+    yolo = YOLO("yolo26l.pt"); yolo.to(DEVICE)
+    r = yolo.predict(paths[0], imgsz=IMG_SIZE, device=DEVICE, conf=CONF_LOW, verbose=False)[0]
+    ref = [(float(b.conf.item()), *b.xyxy[0].tolist()) for b in r.boxes if int(b.cls.item()) == PERSON]
+    del yolo
+    e2e_d, e2e_shape = manual_dets(model, head, img, True)
+    nms_d, nms_shape = manual_dets(model, head, img, False)
+    # check: the hand-run one-to-one path must reproduce predict() (the cached detections)
+    def agree(a, b):
+        if not a or not b: return 0.0
+        m = iou_matrix_vec([x[1:5] for x in a], [x[1:5] for x in b])
+        return float(np.mean(m.max(axis=1)))
+    chk = dict(predict_n=len(ref), manual_e2e_n=len(e2e_d), manual_e2e_vs_predict_mean_iou=agree(ref, e2e_d),
+               manual_nms_n=len(nms_d), e2e_output_shape=e2e_shape, nms_output_shape=nms_shape,
+               nms_differs_from_e2e=sorted(round(x[0], 4) for x in nms_d) != sorted(round(x[0], 4) for x in e2e_d),
+               ultralytics=ultralytics.__version__, nms_iou=NMS_IOU, max_det=MAX_DET)
+    for k, v in chk.items(): print(f"  {k}: {v}", flush=True)
+    if abs(chk["manual_e2e_n"] - chk["predict_n"]) > 2 or chk["manual_e2e_vs_predict_mean_iou"] < 0.95:
+        raise SystemExit("The explicit one-to-one run differs from predict().")
+    if not chk["nms_differs_from_e2e"]:
+        raise SystemExit("The one-to-many + NMS output is identical to the one-to-one output.")
+    prog["A_mode2"] = chk; save()
+print("  확인 결과:", prog["A_mode2"], flush=True)
 
 for ds, root, seq in seq_ids:
     p = os.path.join(CACHE7, f"YOLO26-L-NMS_{seq}.pkl")
     if os.path.exists(p): continue
-    if yolo is None: yolo = YOLO("yolo26l.pt"); yolo.to(DEVICE)
+    if model is None: model, head = load_manual()
     paths, _ = frames_of(root, seq); dets = {}
     log(f"  NMS 검출 캐시 생성 {seq} ({len(paths)} frames)")
     for q in paths:
-        r = yolo.predict(q, imgsz=IMG_SIZE, device=DEVICE, conf=CONF_LOW, verbose=False, **KW)[0]
-        dets[frame_num(q)] = [(float(b.conf.item()), *b.xyxy[0].tolist()) for b in r.boxes if int(b.cls.item()) == PERSON]
+        dets[frame_num(q)] = manual_dets(model, head, cv2.imread(q), False)[0]
     pickle.dump(dets, open(p, "wb"))
 
-if "A_latency" not in prog:
-    if yolo is None: yolo = YOLO("yolo26l.pt"); yolo.to(DEVICE)
+if "A_latency2" not in prog:
+    if model is None: model, head = load_manual()
     paths, _ = frames_of(*[(r, s) for _, r, s in seq_ids if s == "MOT17-02-DPM"][0])
+    imgs = [cv2.imread(q) for q in paths[:350]]
     lat = {}
-    for name, kw in (("nms_free", {}), ("nms", KW)):
-        for q in paths[:50]: yolo.predict(q, imgsz=IMG_SIZE, device=DEVICE, conf=CONF_OUT, verbose=False, **kw)
+    for name, e2e in (("nms_free", True), ("nms", False)):
+        for im in imgs[:50]: manual_dets(model, head, im, e2e, CONF_OUT)
         ts = []
-        for q in paths[50:350]:
+        for im in imgs[50:350]:
             if DEVICE != "cpu": torch.cuda.synchronize()
-            t = time.perf_counter(); yolo.predict(q, imgsz=IMG_SIZE, device=DEVICE, conf=CONF_OUT, verbose=False, **kw)
+            t = time.perf_counter(); manual_dets(model, head, im, e2e, CONF_OUT)
             if DEVICE != "cpu": torch.cuda.synchronize()
             ts.append((time.perf_counter() - t) * 1000)
         lat[name] = dict(mean_ms=float(np.mean(ts)), median_ms=float(np.median(ts)))
-        log(f"  지연시간 {name}: 평균 {lat[name]['mean_ms']:.1f} ms, 중앙값 {lat[name]['median_ms']:.1f} ms")
-    prog["A_latency"] = lat; save()
-if yolo is not None:
-    del yolo
+        log(f"  지연시간 {name} (전처리+모델+후처리, 같은 직접 실행 경로): 평균 {lat[name]['mean_ms']:.1f} ms, 중앙값 {lat[name]['median_ms']:.1f} ms")
+    prog["A_latency2"] = lat; save()
+if model is not None:
+    del model, head
     if DEVICE != "cpu": torch.cuda.empty_cache()
 
 for det in ("YOLO26-L", "YOLO26-L-NMS"):
@@ -237,7 +287,7 @@ for name in ("ByteTrack", "BoT-SORT-noGMC"):
 
 # =================================================================== summary
 from scipy.stats import wilcoxon
-summary = dict(A_mode=prog["A_mode"], A_latency=prog.get("A_latency"), A={}, B={}, C_matched=matched,
+summary = dict(A_check=prog["A_mode2"], A_latency=prog.get("A_latency2"), A={}, B={}, C_matched=matched,
                C_botsort_noGMC={f"{det}|in{cin}": prog[f"C|BoT-SORT-noGMC|{det}|{cin:.6f}"] for det in TARGET for cin in (0.25, 0.10)})
 seqs = [s for _, _, s in seq_ids]
 for det in ("YOLO26-L", "YOLO26-L-NMS"):
