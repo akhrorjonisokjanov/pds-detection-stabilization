@@ -3,7 +3,7 @@
 Code, cached detections, and results for the paper
 
 > A. A. U. Isokjanov, T.-K. Kim, and T. Kim, "Post-hoc Detection Stabilization: Reducing Fragmentation of
-> NMS-Free Object Detectors in Video by Output-Level Coasting," submitted to IEEE Access.
+> NMS-Free Object Detectors in Video by Output-Level Coasting," manuscript, 2026.
 
 PDS runs after a fixed detector and needs no training. In each frame it matches the detections to the boxes kept
 from the previous frame (Hungarian assignment on IoU, threshold τ = 0.3). A box that finds no match is emitted
