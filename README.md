@@ -64,7 +64,8 @@ detector inference (`pds_v3.py`, `pds_v7_nms_and_runs.py`, `pds_v8_external.py`,
 `pds_v3.py` runs each detector once per sequence and stores the person-class detections with confidence
 ≥ 0.05, in the order `predict` returns them, as `pds_v3_cache/{detector}_{sequence}.pkl` (22 files).
 `pds_v8_external.py` does the same for MOT15 in `pds_v8_cache/`. Both folders are included, so every script
-except the detector runs can be reproduced without a GPU. Their checksums are in `CHECKSUMS.sha256`.
+except the detector runs can be reproduced without a GPU. Their checksums are in `CHECKSUMS.sha256`; check them
+with `cd experiments && sha256sum -c ../CHECKSUMS.sha256`.
 
 ## Running the scripts
 
