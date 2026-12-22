@@ -1,5 +1,7 @@
 # Post-hoc Detection Stabilization (PDS)
 
+[![DOI](https://zenodo.org/badge/github/1506677952.svg)](https://doi.org/10.5281/zenodo.25516448)
+
 Code, cached detections, and results for the paper
 
 > A. A. U. Isokjanov, T.-K. Kim, and T. Kim, "Post-hoc Detection Stabilization: Reducing Fragmentation of
@@ -93,5 +95,6 @@ Some code comments are in Korean.
 
 ## Citation and license
 
-Citation details are in `CITATION.cff`. The code is released under the MIT License. The MOTChallenge data keep
+The archived release of this repository is at https://doi.org/10.5281/zenodo.25516448 (version 1.0.0:
+https://doi.org/10.5281/zenodo.25516449). Citation details are in `CITATION.cff`. The code is released under the MIT License. The MOTChallenge data keep
 their own license.
