@@ -20,7 +20,7 @@ TARGET = {"RT-DETR-L": {"prec": 0.646010805454683, "rec": 0.5770981441900288},
 LO, HI, ITERS = 0.05, 0.60, 14
 PROG = "pds_v5_progress.json"
 T0 = time.time()
-print('시작합니다. 단계마다 진행 상황이 출력됩니다.', flush=True)
+print('start', flush=True)
 prog = json.load(open(PROG, encoding="utf-8")) if os.path.exists(PROG) else {}
 def save(): json.dump(prog, open(PROG, "w", encoding="utf-8"), indent=1)
 
