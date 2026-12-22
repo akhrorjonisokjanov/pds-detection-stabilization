@@ -1,0 +1,278 @@
+{
+ "RT-DETR-L|KITTI-13": {
+  "G": 762,
+  "n_boxes": 8309,
+  "n_retained": 4280,
+  "retained_tp_inherited": 20,
+  "retained_tp_last": 7,
+  "inherited": {
+   "ap": 0.3944525737579254,
+   "prec": 0.08484775544590203,
+   "rec": 0.9251968503937008,
+   "tp": 705,
+   "ap_selfcheck": 0.3944525737579254
+  },
+  "last": {
+   "ap": 0.7241092525288667,
+   "prec": 0.08484775544590203,
+   "rec": 0.9251968503937008,
+   "tp": 705,
+   "ap_fixed_labels": 0.7080337406795743
+  },
+  "tp_to_fp": 13,
+  "fp_to_tp": 13
+ },
+ "RT-DETR-L|KITTI-17": {
+  "G": 683,
+  "n_boxes": 2804,
+  "n_retained": 899,
+  "retained_tp_inherited": 29,
+  "retained_tp_last": 24,
+  "inherited": {
+   "ap": 0.8656120977254899,
+   "prec": 0.22717546362339516,
+   "rec": 0.9326500732064422,
+   "tp": 637,
+   "ap_selfcheck": 0.8656120977254899
+  },
+  "last": {
+   "ap": 0.8639561000423122,
+   "prec": 0.2268188302425107,
+   "rec": 0.931185944363104,
+   "tp": 636,
+   "ap_fixed_labels": 0.8606938695153892
+  },
+  "tp_to_fp": 8,
+  "fp_to_tp": 7
+ },
+ "RT-DETR-L|PETS09-S2L1": {
+  "G": 4476,
+  "n_boxes": 5589,
+  "n_retained": 566,
+  "retained_tp_inherited": 31,
+  "retained_tp_last": 30,
+  "inherited": {
+   "ap": 0.9221814508664157,
+   "prec": 0.7686527106816962,
+   "rec": 0.9597855227882037,
+   "tp": 4296,
+   "ap_selfcheck": 0.9221814508664157
+  },
+  "last": {
+   "ap": 0.9293692737023759,
+   "prec": 0.7686527106816962,
+   "rec": 0.9597855227882037,
+   "tp": 4296,
+   "ap_fixed_labels": 0.9292955939664798
+  },
+  "tp_to_fp": 1,
+  "fp_to_tp": 1
+ },
+ "RT-DETR-L|TUD-Campus": {
+  "G": 359,
+  "n_boxes": 1867,
+  "n_retained": 530,
+  "retained_tp_inherited": 4,
+  "retained_tp_last": 4,
+  "inherited": {
+   "ap": 0.864551522901897,
+   "prec": 0.17461167648634174,
+   "rec": 0.9080779944289693,
+   "tp": 326,
+   "ap_selfcheck": 0.864551522901897
+  },
+  "last": {
+   "ap": 0.8641038398970952,
+   "prec": 0.17461167648634174,
+   "rec": 0.9080779944289693,
+   "tp": 326,
+   "ap_fixed_labels": 0.8641038398970952
+  },
+  "tp_to_fp": 0,
+  "fp_to_tp": 0
+ },
+ "RT-DETR-L|TUD-Stadtmitte": {
+  "G": 1156,
+  "n_boxes": 1550,
+  "n_retained": 275,
+  "retained_tp_inherited": 23,
+  "retained_tp_last": 20,
+  "inherited": {
+   "ap": 0.9136611934103891,
+   "prec": 0.687741935483871,
+   "rec": 0.9221453287197232,
+   "tp": 1066,
+   "ap_selfcheck": 0.9136611934103891
+  },
+  "last": {
+   "ap": 0.9136929369437531,
+   "prec": 0.687741935483871,
+   "rec": 0.9221453287197232,
+   "tp": 1066,
+   "ap_fixed_labels": 0.9131976139623597
+  },
+  "tp_to_fp": 4,
+  "fp_to_tp": 4
+ },
+ "RT-DETR-L|ADL-Rundle-8": {
+  "G": 6783,
+  "n_boxes": 16263,
+  "n_retained": 3879,
+  "retained_tp_inherited": 176,
+  "retained_tp_last": 154,
+  "inherited": {
+   "ap": 0.6944705935280511,
+   "prec": 0.33769907151202117,
+   "rec": 0.809671236915819,
+   "tp": 5492,
+   "ap_selfcheck": 0.6944705935280511
+  },
+  "last": {
+   "ap": 0.6951620571482313,
+   "prec": 0.33763758224189877,
+   "rec": 0.8095238095238095,
+   "tp": 5491,
+   "ap_fixed_labels": 0.6936879193955725
+  },
+  "tp_to_fp": 28,
+  "fp_to_tp": 27
+ },
+ "YOLO26-L|KITTI-13": {
+  "G": 762,
+  "n_boxes": 3393,
+  "n_retained": 1560,
+  "retained_tp_inherited": 18,
+  "retained_tp_last": 10,
+  "inherited": {
+   "ap": 0.3793210917454357,
+   "prec": 0.20129678750368404,
+   "rec": 0.8963254593175853,
+   "tp": 683,
+   "ap_selfcheck": 0.3793210917454357
+  },
+  "last": {
+   "ap": 0.6881453666379083,
+   "prec": 0.20129678750368404,
+   "rec": 0.8963254593175853,
+   "tp": 683,
+   "ap_fixed_labels": 0.6770408578846062
+  },
+  "tp_to_fp": 8,
+  "fp_to_tp": 8
+ },
+ "YOLO26-L|KITTI-17": {
+  "G": 683,
+  "n_boxes": 1248,
+  "n_retained": 301,
+  "retained_tp_inherited": 25,
+  "retained_tp_last": 23,
+  "inherited": {
+   "ap": 0.8087640558827687,
+   "prec": 0.49038461538461536,
+   "rec": 0.8960468521229868,
+   "tp": 612,
+   "ap_selfcheck": 0.8087640558827687
+  },
+  "last": {
+   "ap": 0.8307058865496696,
+   "prec": 0.49038461538461536,
+   "rec": 0.8960468521229868,
+   "tp": 612,
+   "ap_fixed_labels": 0.8289006652160662
+  },
+  "tp_to_fp": 2,
+  "fp_to_tp": 2
+ },
+ "YOLO26-L|PETS09-S2L1": {
+  "G": 4476,
+  "n_boxes": 5528,
+  "n_retained": 570,
+  "retained_tp_inherited": 45,
+  "retained_tp_last": 31,
+  "inherited": {
+   "ap": 0.901181526498303,
+   "prec": 0.7733357452966715,
+   "rec": 0.9550938337801609,
+   "tp": 4275,
+   "ap_selfcheck": 0.901181526498303
+  },
+  "last": {
+   "ap": 0.9144940999586763,
+   "prec": 0.7733357452966715,
+   "rec": 0.9550938337801609,
+   "tp": 4275,
+   "ap_fixed_labels": 0.9139450146750816
+  },
+  "tp_to_fp": 14,
+  "fp_to_tp": 14
+ },
+ "YOLO26-L|TUD-Campus": {
+  "G": 359,
+  "n_boxes": 606,
+  "n_retained": 126,
+  "retained_tp_inherited": 11,
+  "retained_tp_last": 8,
+  "inherited": {
+   "ap": 0.8389967775128633,
+   "prec": 0.5264026402640264,
+   "rec": 0.8885793871866295,
+   "tp": 319,
+   "ap_selfcheck": 0.8389967775128633
+  },
+  "last": {
+   "ap": 0.8427446857721435,
+   "prec": 0.5264026402640264,
+   "rec": 0.8885793871866295,
+   "tp": 319,
+   "ap_fixed_labels": 0.8405196375321022
+  },
+  "tp_to_fp": 3,
+  "fp_to_tp": 3
+ },
+ "YOLO26-L|TUD-Stadtmitte": {
+  "G": 1156,
+  "n_boxes": 1169,
+  "n_retained": 92,
+  "retained_tp_inherited": 16,
+  "retained_tp_last": 16,
+  "inherited": {
+   "ap": 0.8810321958614161,
+   "prec": 0.8768177929854577,
+   "rec": 0.8866782006920415,
+   "tp": 1025,
+   "ap_selfcheck": 0.8810321958614161
+  },
+  "last": {
+   "ap": 0.8822717885055027,
+   "prec": 0.8768177929854577,
+   "rec": 0.8866782006920415,
+   "tp": 1025,
+   "ap_fixed_labels": 0.8822717885055027
+  },
+  "tp_to_fp": 0,
+  "fp_to_tp": 0
+ },
+ "YOLO26-L|ADL-Rundle-8": {
+  "G": 6783,
+  "n_boxes": 9676,
+  "n_retained": 1577,
+  "retained_tp_inherited": 208,
+  "retained_tp_last": 178,
+  "inherited": {
+   "ap": 0.6425241215248625,
+   "prec": 0.541649441918148,
+   "rec": 0.7726669615214506,
+   "tp": 5241,
+   "ap_selfcheck": 0.6425241215248625
+  },
+  "last": {
+   "ap": 0.6506981316404465,
+   "prec": 0.5414427449359239,
+   "rec": 0.7723721067374318,
+   "tp": 5239,
+   "ap_fixed_labels": 0.6483943248476653
+  },
+  "tp_to_fp": 32,
+  "fp_to_tp": 30
+ }
+}

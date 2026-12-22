@@ -1,0 +1,12 @@
+{
+  "title": "Post-hoc Detection Stabilization (PDS): code, cached detections, and results",
+  "description": "Code, cached RT-DETR-L and YOLO26-L detections, and per-sequence results for the paper 'Post-hoc Detection Stabilization: Reducing Fragmentation of NMS-Free Object Detectors in Video by Output-Level Coasting'. The MOT17, MOT20, and MOT15 data are available from https://motchallenge.net/.",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {"name": "Isokjanov, Akhrorjon Akhadkhon ugli", "affiliation": "Pukyong National University"},
+    {"name": "Kim, Tae-Kook", "affiliation": "Pukyong National University"},
+    {"name": "Kim, Taewan", "affiliation": "University of Sharjah"}
+  ],
+  "keywords": ["object detection", "NMS-free detection", "temporal stability", "video", "RT-DETR", "YOLO26", "MOT17", "MOT20"]
+}
